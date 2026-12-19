@@ -6,8 +6,6 @@ export type SortOption = "dueDate" | "dueDate_desc" | "newest" | "oldest" | "pri
 
 export type ThemeMode = "light" | "dark";
 
-export type AppRoute = "/" | "/login" | "/register" | "/dashboard" | "/profile";
-
 export interface UserProfile {
   _id: string;
   name: string;

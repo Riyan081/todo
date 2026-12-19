@@ -1,171 +1,512 @@
 import { useState } from "react";
-import { ArrowRight, Check, Clock, Lock, Search } from "lucide-react";
-import { BrandMark } from "../components/BrandMark";
+import { ArrowRight, Check, Clock, Lock, Search, SlidersHorizontal } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BrandLogo, BrandMark } from "../components/BrandMark";
 import { ThemeToggle } from "../components/ThemeToggle";
-import type { AppRoute, ThemeMode } from "../types/todo";
+import { useAuth } from "../context/useAuth";
+import { useTheme } from "../context/useTheme";
 
-interface LandingPageProps {
-  isAuthenticated: boolean;
-  theme: ThemeMode;
-  onToggleTheme: () => void;
-  onNavigate: (route: AppRoute) => void;
+interface PreviewTask {
+  id: string;
+  title: string;
+  priority: "high" | "medium" | "low";
+  dueLabel: string;
+  overdue?: boolean;
+  completed: boolean;
 }
 
-const SAMPLE_TASKS = [
-  { id: "1", title: "Finalize sprint release checklist", priority: "high", due: "Today, 5:00 PM", done: false },
-  { id: "2", title: "Review API error handling & tests", priority: "medium", due: "Tomorrow, 11:00 AM", done: false },
-  { id: "3", title: "Archive completed Q1 notes", priority: "low", due: "Yesterday", done: true },
-] as const;
+const INITIAL_PREVIEW_TASKS: PreviewTask[] = [
+  {
+    id: "p1",
+    title: "Finalize Q1 release checklist and rollout notes",
+    priority: "high",
+    dueLabel: "Today, 5:00 PM",
+    completed: false,
+  },
+  {
+    id: "p2",
+    title: "Prepare customer feedback synthesis deck",
+    priority: "high",
+    dueLabel: "Overdue · Yesterday, 4:00 PM",
+    overdue: true,
+    completed: false,
+  },
+  {
+    id: "p3",
+    title: "Review dark mode typography contrast ratios",
+    priority: "medium",
+    dueLabel: "Tomorrow, 11:00 AM",
+    completed: false,
+  },
+  {
+    id: "p4",
+    title: "Archive completed sprint documentation",
+    priority: "low",
+    dueLabel: "Yesterday, 6:00 PM",
+    completed: true,
+  },
+];
 
-export function LandingPage({
-  isAuthenticated,
-  theme,
-  onToggleTheme,
-  onNavigate,
-}: LandingPageProps) {
-  const [doneMap, setDoneMap] = useState<Record<string, boolean>>({
-    "1": false,
-    "2": false,
-    "3": true,
-  });
+export function LandingPage() {
+  const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const isAuthenticated = Boolean(user);
+  const [previewTasks, setPreviewTasks] = useState<PreviewTask[]>(INITIAL_PREVIEW_TASKS);
 
-  function toggleSample(id: string) {
-    setDoneMap((prev) => ({ ...prev, [id]: !prev[id] }));
+  function togglePreviewTask(id: string) {
+    setPreviewTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
+    );
+  }
+
+  const previewStats = {
+    pending: previewTasks.filter((t) => !t.completed).length,
+    completed: previewTasks.filter((t) => t.completed).length,
+    overdue: previewTasks.filter((t) => !t.completed && t.overdue).length,
+    upcoming: previewTasks.filter((t) => !t.completed && !t.overdue).length,
+  };
+
+  function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col">
+      {/* 3-Zone Top Navigation Bar */}
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm border-b border-outline">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => onNavigate("/")}
-            className="flex items-center gap-2 cursor-pointer"
-          >
-            <BrandMark />
-            <span className="text-[20px] font-medium tracking-[-0.01em]" style={{ fontFamily: "var(--font-display)" }}>
-              Kairo
-            </span>
-          </button>
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-8">
+          <BrandLogo />
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            {isAuthenticated ? (
-              <button type="button" onClick={() => onNavigate("/dashboard")} className="btn-primary text-[14px]">
-                Open workspace
-              </button>
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-[15px] text-ink-variant">
+            <button
+              type="button"
+              onClick={() => scrollToSection("overview")}
+              className="hover:text-ink hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("features")}
+              className="hover:text-ink hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Features
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("privacy")}
+              className="hover:text-ink hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Privacy
+            </button>
+            {!isAuthenticated ? (
+              <Link to="/login" className="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap shrink-0">
+                Sign in
+              </Link>
             ) : (
-              <>
-                <button type="button" onClick={() => onNavigate("/login")} className="btn-ghost text-[14px]">
-                  Sign in
-                </button>
-                <button type="button" onClick={() => onNavigate("/register")} className="btn-primary text-[14px]">
-                  Get started
-                </button>
-              </>
+              <Link to="/profile" className="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap shrink-0">
+                Profile
+              </Link>
             )}
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              to={isAuthenticated ? "/dashboard" : "/register"}
+              className="btn-primary !h-10 !px-4 text-[14px]"
+            >
+              <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+            </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-20">
-        {/* Hero */}
-        <section className="grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="text-[13px] font-medium uppercase tracking-wider text-brand-text">
-              Focused task planner
-            </p>
-            <h1 className="type-display text-ink">
-              Plan clearly. Finish what matters.
-            </h1>
-            <p className="type-title-lg text-ink-muted max-w-[48ch]">
-              Organize daily work with priorities, due dates, instant search, and zero visual clutter.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate(isAuthenticated ? "/dashboard" : "/register")}
-                className="btn-primary"
-              >
-                {isAuthenticated ? "Go to dashboard" : "Start for free"}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              {!isAuthenticated && (
-                <button type="button" onClick={() => onNavigate("/login")} className="btn-ghost border border-outline">
-                  Sign in
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Interactive preview card */}
-          <div className="lg:col-span-6">
-            <div className="rounded-[6px] bg-surface-panel border border-outline p-5 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-outline">
-                <span className="text-[13px] font-medium text-ink-muted">Today’s preview</span>
-                <span className="text-[12px] text-ink-subtle tabular-nums">
-                  {Object.values(doneMap).filter(Boolean).length}/{SAMPLE_TASKS.length} done
-                </span>
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-20 lg:pt-24 lg:pb-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
+              <div className="space-y-4">
+                <p className="type-label-sm text-brand-text">Personal task workspace</p>
+                <h1 className="type-display text-ink">
+                  Private tasks, built for calm daily execution.
+                </h1>
+                <p className="text-[17px] leading-[1.55] text-ink-muted max-w-[52ch]">
+                  Manage separate user accounts, schedule tasks with exact date and time,
+                  and track pending, completed, overdue, and upcoming work in one flat,
+                  distraction-free workspace.
+                </p>
               </div>
-              {SAMPLE_TASKS.map((t) => {
-                const isDone = doneMap[t.id];
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => toggleSample(t.id)}
-                    className="w-full text-left rounded-[6px] bg-canvas border border-outline p-3 flex items-start gap-3 hover:border-ink-subtle cursor-pointer surface-transition"
-                  >
-                    <span
-                      className={`mt-0.5 w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
-                        isDone ? "bg-inverse border-inverse text-on-inverse" : "border-outline"
-                      }`}
-                    >
-                      {isDone && <Check className="w-3.5 h-3.5" />}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className={`text-[14px] font-medium ${isDone ? "line-through text-ink-subtle" : "text-ink"}`}>
-                        {t.title}
-                      </p>
-                      <p className="text-[12px] text-ink-subtle mt-0.5">
-                        {t.priority} priority · {t.due}
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <Link to={isAuthenticated ? "/dashboard" : "/register"} className="btn-primary !px-6">
+                  <span>{isAuthenticated ? "Go to dashboard" : "Create free account"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to={isAuthenticated ? "/profile" : "/login"}
+                  className="btn-ghost border border-outline hover:border-ink-subtle !h-12 !px-6"
+                >
+                  {isAuthenticated ? "Account profile" : "Sign in"}
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-subtle pt-2">
+                <span>Separate user accounts</span>
+                <span aria-hidden="true">·</span>
+                <span>Day and night mode</span>
+                <span aria-hidden="true">·</span>
+                <span>MongoDB &amp; cookie auth</span>
+              </div>
+            </div>
+
+            {/* Interactive Live Preview Panel */}
+            <div className="lg:col-span-6 flex flex-col">
+              <div className="flex-1 rounded-[6px] bg-surface-panel border border-outline p-4 sm:p-6 flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-outline pb-4">
+                    <div>
+                      <p className="type-label-sm text-ink-subtle">Interactive preview</p>
+                      <h2 className="type-headline-sm text-ink">Today’s focus</h2>
+                    </div>
+                    <span className="text-[12px] text-ink-subtle">Click to toggle</span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    <div className="rounded-[4px] bg-canvas border border-outline px-3 py-2">
+                      <p className="text-[12px] text-ink-subtle">Pending</p>
+                      <p className="text-[20px] font-medium tabular-nums text-ink">
+                        {previewStats.pending}
                       </p>
                     </div>
-                  </button>
-                );
-              })}
+                    <div className="rounded-[4px] bg-canvas border border-outline px-3 py-2">
+                      <p className="text-[12px] text-ink-subtle">Completed</p>
+                      <p className="text-[20px] font-medium tabular-nums text-ink">
+                        {previewStats.completed}
+                      </p>
+                    </div>
+                    <div className="rounded-[4px] bg-canvas border border-outline px-3 py-2">
+                      <p className="text-[12px] text-ink-subtle">Overdue</p>
+                      <p
+                        className={`text-[20px] font-medium tabular-nums ${
+                          previewStats.overdue > 0 ? "text-brand-text" : "text-ink"
+                        }`}
+                      >
+                        {previewStats.overdue}
+                      </p>
+                    </div>
+                    <div className="rounded-[4px] bg-canvas border border-outline px-3 py-2">
+                      <p className="text-[12px] text-ink-subtle">Upcoming</p>
+                      <p className="text-[20px] font-medium tabular-nums text-ink">
+                        {previewStats.upcoming}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {previewTasks.map((task) => (
+                      <button
+                        key={task.id}
+                        type="button"
+                        onClick={() => togglePreviewTask(task.id)}
+                        className="w-full flex items-start gap-3 px-4 py-3 rounded-[6px] bg-canvas border border-outline hover:border-ink-subtle text-left cursor-pointer surface-transition"
+                      >
+                        <span
+                          className={`mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded-[4px] border shrink-0 surface-transition ${
+                            task.completed
+                              ? "bg-brand border-brand text-on-brand"
+                              : task.priority === "high"
+                                ? "border-brand"
+                                : "border-ink-subtle"
+                          }`}
+                        >
+                          {task.completed && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                        </span>
+                        <span className="min-w-0 flex-1 space-y-0.5">
+                          <span
+                            className={`block text-[14px] leading-[1.4] ${
+                              task.completed ? "line-through text-ink-subtle" : "text-ink"
+                            }`}
+                          >
+                            {task.title}
+                          </span>
+                          <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
+                            <span
+                              className={
+                                task.priority === "high" && !task.completed
+                                  ? "text-brand-text font-medium"
+                                  : task.priority === "medium" && !task.completed
+                                    ? "text-accent-orange font-medium"
+                                    : ""
+                              }
+                            >
+                              {task.priority[0].toUpperCase() + task.priority.slice(1)} priority
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span
+                              className={`tabular-nums ${
+                                task.overdue && !task.completed ? "text-brand-text font-medium" : ""
+                              }`}
+                            >
+                              {task.dueLabel}
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 3 clean feature highlights */}
-        <section className="grid sm:grid-cols-3 gap-4 border-t border-outline pt-12">
-          <div className="mistral-card space-y-2">
-            <Clock className="w-5 h-5 text-brand-text" />
-            <h2 className="text-[16px] font-medium text-ink">Due dates & status</h2>
-            <p className="text-[14px] text-ink-muted">
-              Track pending, upcoming, overdue, and completed tasks with live stats.
-            </p>
+        {/* Section 2: Computed Overview Categories */}
+        <section id="overview" className="border-t border-outline bg-surface-low">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 space-y-10">
+            <div className="max-w-2xl space-y-2">
+              <p className="type-label-sm text-ink-subtle">Computed status</p>
+              <h2 className="type-headline-lg text-ink">
+                Four overview views calculated from completion and due time.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  index: "01",
+                  label: "Pending",
+                  rule: "Every open task where completed is false, including tasks without a due date.",
+                },
+                {
+                  index: "02",
+                  label: "Completed",
+                  rule: "Finished work with a recorded completion timestamp, ready to review or reopen.",
+                },
+                {
+                  index: "03",
+                  label: "Overdue",
+                  rule: "Open tasks whose scheduled date and time has passed the current clock.",
+                },
+                {
+                  index: "04",
+                  label: "Upcoming",
+                  rule: "Open tasks with a due date and time scheduled ahead of the current moment.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.index}
+                  className="rounded-[6px] bg-surface-panel border border-outline p-6 space-y-3"
+                >
+                  <p className="text-[13px] tabular-nums text-brand-text font-medium">
+                    {item.index}
+                  </p>
+                  <h3 className="type-headline-sm text-ink">{item.label}</h3>
+                  <p className="text-[14px] leading-[1.55] text-ink-muted">{item.rule}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="mistral-card space-y-2">
-            <Search className="w-5 h-5 text-accent-orange" />
-            <h2 className="text-[16px] font-medium text-ink">Fast filter & sort</h2>
-            <p className="text-[14px] text-ink-muted">
-              Search titles and descriptions or sort by priority and deadline.
-            </p>
+        </section>
+
+        {/* Section 3: Asymmetric Feature Grid */}
+        <section id="features" className="border-t border-outline">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 space-y-10">
+            <div className="max-w-2xl space-y-2">
+              <p className="type-label-sm text-ink-subtle">Capabilities</p>
+              <h2 className="type-headline-lg text-ink">
+                Built for focused planning without visual noise.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <article className="lg:col-span-7 rounded-[6px] bg-surface-panel border border-outline p-6 lg:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-2 text-ink-subtle text-[13px]">
+                    <Search className="w-4 h-4 text-brand-text" />
+                    <span>Instant discovery</span>
+                  </div>
+                  <h3 className="type-headline-md text-ink">
+                    01. Debounced search, multi-facet filters, and sorting
+                  </h3>
+                  <p className="text-[15px] leading-[1.6] text-ink-muted max-w-[60ch]">
+                    Search across task titles and descriptions with a 200ms debounce.
+                    Combine status filters, priority filters, and sorting by deadline,
+                    priority, or creation time.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-subtle border-t border-outline pt-4">
+                  <span>Title and description search</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Priority levels</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Flexible sorting</span>
+                </div>
+              </article>
+
+              <article className="lg:col-span-5 rounded-[6px] bg-surface-panel border border-outline p-6 lg:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-2 text-ink-subtle text-[13px]">
+                    <Clock className="w-4 h-4 text-accent-orange" />
+                    <span>Time precision</span>
+                  </div>
+                  <h3 className="type-headline-sm text-ink">02. Date and time scheduling</h3>
+                  <p className="text-[15px] leading-[1.6] text-ink-muted">
+                    Schedule deadlines down to the exact minute using native date-and-time
+                    pickers stored in UTC and displayed in your local timezone.
+                  </p>
+                </div>
+                <p className="text-[13px] text-ink-subtle border-t border-outline pt-4 tabular-nums">
+                  Local input ↔ UTC storage
+                </p>
+              </article>
+
+              <article className="lg:col-span-5 rounded-[6px] bg-surface-panel border border-outline p-6 lg:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-2 text-ink-subtle text-[13px]">
+                    <SlidersHorizontal className="w-4 h-4 text-accent-tangerine" />
+                    <span>Profile &amp; preferences</span>
+                  </div>
+                  <h3 className="type-headline-sm text-ink">
+                    03. Personal profile and day/night themes
+                  </h3>
+                  <p className="text-[15px] leading-[1.6] text-ink-muted">
+                    Update your name, contact details, avatar, and bio, change your password
+                    with current-password verification, and switch between Day and Night mode.
+                  </p>
+                </div>
+                <p className="text-[13px] text-ink-subtle border-t border-outline pt-4">
+                  Keyboard shortcut: Press N to add a task
+                </p>
+              </article>
+
+              <article className="lg:col-span-7 rounded-[6px] bg-surface-panel border border-outline p-6 lg:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-2 text-ink-subtle text-[13px]">
+                    <Lock className="w-4 h-4 text-brand-text" />
+                    <span>Task lifecycle</span>
+                  </div>
+                  <h3 className="type-headline-md text-ink">
+                    04. Full CRUD with instant optimistic updates
+                  </h3>
+                  <p className="text-[15px] leading-[1.6] text-ink-muted max-w-[60ch]">
+                    Create, inspect, edit, toggle complete or reopen, and delete tasks
+                    through a clean detail inspector backed by validated API endpoints.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-subtle border-t border-outline pt-4">
+                  <span>Side inspector</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Zod request validation</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Live task stats</span>
+                </div>
+              </article>
+            </div>
           </div>
-          <div className="mistral-card space-y-2">
-            <Lock className="w-5 h-5 text-accent-tangerine" />
-            <h2 className="text-[16px] font-medium text-ink">Private workspace</h2>
-            <p className="text-[14px] text-ink-muted">
-              Cookie-authenticated sessions keep every user’s tasks isolated.
-            </p>
+        </section>
+
+        {/* Section 4: Privacy Architecture */}
+        <section id="privacy" className="border-t border-outline bg-surface-low">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <p className="type-label-sm text-brand-text">Account privacy</p>
+                <h2 className="type-headline-lg text-ink">
+                  Strict per-user isolation on every action.
+                </h2>
+                <p className="text-[15px] leading-[1.6] text-ink-muted">
+                  Every task belongs exclusively to the account that created it. Tasks,
+                  filters, and statistics remain completely separated between users.
+                </p>
+              </div>
+
+              <div className="lg:col-span-7 divide-y divide-outline border-y border-outline">
+                {[
+                  {
+                    title: "Owner derived from the active JWT cookie session",
+                    detail:
+                      "Creating a task attaches the authenticated user ID from the server middleware—request payloads cannot reassign ownership.",
+                  },
+                  {
+                    title: "Every query matches task ID and owner together",
+                    detail:
+                      "Listing, viewing, editing, toggling, and deleting always filter by both task ID and user ID.",
+                  },
+                  {
+                    title: "Bcrypt password hashing & httpOnly cookies",
+                    detail:
+                      "Passwords are salted and hashed with bcrypt before storage, and password fields are stripped from API responses.",
+                  },
+                  {
+                    title: "Zod-validated profile and task updates",
+                    detail:
+                      "Update handlers validate and whitelist approved fields (title, description, priority, dueDate, completed).",
+                  },
+                ].map((row) => (
+                  <div key={row.title} className="py-5 space-y-1">
+                    <h3 className="text-[16px] font-medium text-ink">{row.title}</h3>
+                    <p className="text-[14px] leading-[1.55] text-ink-muted">{row.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Closing Call to Action */}
+        <section className="border-t border-outline">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="type-headline-lg text-ink">Ready to organize your day?</h2>
+              <p className="text-[16px] text-ink-muted">
+                Create an account in seconds or sign in to your workspace.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                to={isAuthenticated ? "/profile" : "/login"}
+                className="btn-ghost border border-outline !h-12 !px-6"
+              >
+                {isAuthenticated ? "Profile" : "Sign in"}
+              </Link>
+              <Link
+                to={isAuthenticated ? "/dashboard" : "/register"}
+                className="btn-primary !px-6"
+              >
+                <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-outline py-6 text-center text-[13px] text-ink-subtle">
-        Kairo — Focused task planning
+      {/* Quiet Footer */}
+      <footer className="border-t border-outline bg-surface-low">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-ink-subtle">
+          <div className="flex items-center gap-2 text-ink">
+            <BrandMark className="w-4 h-4" />
+            <span className="font-medium text-[15px]" style={{ fontFamily: "var(--font-display)" }}>
+              Kairo
+            </span>
+            <span aria-hidden="true" className="text-ink-subtle">·</span>
+            <span className="text-ink-subtle">Personal task workspace</span>
+          </div>
+
+          <div className="flex items-center gap-6">
+            <Link to="/login" className="hover:text-ink">
+              Sign in
+            </Link>
+            <Link to="/register" className="hover:text-ink">
+              Register
+            </Link>
+            <button type="button" onClick={toggleTheme} className="hover:text-ink cursor-pointer">
+              {theme === "light" ? "Switch to night" : "Switch to day"}
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   );

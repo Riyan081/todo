@@ -1,61 +1,25 @@
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { useAuth } from "./context/useAuth";
+import { AuthPage } from "./pages/AuthPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { LandingPage } from "./pages/LandingPage";
-import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import type { AppRoute, ThemeMode } from "./types/todo";
+import { ProfilePage } from "./pages/ProfilePage";
 
-const THEME_KEY = "kairo-theme";
-
-function getInitialTheme(): ThemeMode {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "dark" || saved === "light") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
 }
 
-function parseRouteFromHash(): AppRoute {
-  const raw = window.location.hash.replace(/^#/, "");
-  if (raw === "/login" || raw === "/register" || raw === "/dashboard" || raw === "/profile") {
-    return raw;
-  }
-  return "/";
+function GuestRoute({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return user ? <Navigate to="/dashboard" replace /> : children;
 }
 
-function AppRouter() {
-  const { user, isLoading, logout } = useAuth();
-  const [route, setRoute] = useState<AppRoute>(parseRouteFromHash);
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
-
-  const navigate = useCallback((next: AppRoute) => {
-    setRoute(next);
-    window.location.hash = next === "/" ? "" : `#${next}`;
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  useEffect(() => {
-    const onHashChange = () => setRoute(parseRouteFromHash());
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
-
-  const isProtected = route === "/dashboard" || route === "/profile";
-  const activeRoute: AppRoute = !isLoading && !user && isProtected ? "/login" : route;
-
-  useEffect(() => {
-    if (!isLoading && !user && isProtected && window.location.hash !== "#/login") {
-      window.location.hash = "#/login";
-    }
-  }, [isLoading, user, isProtected]);
-
-  function toggleTheme() {
-    setTheme((prev) => (prev === "light" ? "dark" : "light"));
-  }
+function AppRoutes() {
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -65,43 +29,26 @@ function AppRouter() {
     );
   }
 
-  if (activeRoute === "/login") {
-    return <LoginPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
-  }
-
-  if (activeRoute === "/register") {
-    return <RegisterPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
-  }
-
-  if ((activeRoute === "/dashboard" || activeRoute === "/profile") && user) {
-    return (
-      <div className="min-h-screen bg-canvas text-ink flex flex-col items-center justify-center gap-4 p-6">
-        <p className="text-[16px]">Signed in as {user.name} ({activeRoute})</p>
-        <button
-          type="button"
-          onClick={() => logout().then(() => navigate("/"))}
-          className="btn-primary"
-        >
-          Log out
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <LandingPage
-      isAuthenticated={Boolean(user)}
-      theme={theme}
-      onToggleTheme={toggleTheme}
-      onNavigate={navigate}
-    />
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<GuestRoute><AuthPage key="login" mode="login" /></GuestRoute>} />
+      <Route path="/register" element={<GuestRoute><AuthPage key="register" mode="register" /></GuestRoute>} />
+      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><ProfilePage key={user?._id} /></ProtectedRoute>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }
