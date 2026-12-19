@@ -55,9 +55,11 @@ export async function register(req: Request, res: Response, next: NextFunction) 
             expires: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
         });
 
+        const { password: _password, ...userData } = user.toObject();
+
         res.json({
             message:"User creted Successfully",
-            data:user
+            data:userData
         })
 
     }catch(error){
@@ -113,9 +115,11 @@ export async function login(req: Request, res: Response, next: NextFunction) {
             expires: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
         });
 
+        const { password: _password, ...userData } = user.toObject();
+
         res.json({
             message:"User logged in Successfully",
-            data:user
+            data:userData
         })
 
 

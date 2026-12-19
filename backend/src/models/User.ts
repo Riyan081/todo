@@ -27,12 +27,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 8,
-      
-      validate(password: string) {
-        if (!validate.isStrongPassword(password)) {
-          throw new Error("weak password update the password ");
-        }
-      },
     },
     phone: {
       type: String,
@@ -59,4 +53,4 @@ const userSchema = new mongoose.Schema(
 );
 
 export type IUser = InferSchemaType<typeof userSchema>;
-export const User = mongoose.model("user",userSchema)
+export const User = mongoose.model("User", userSchema);

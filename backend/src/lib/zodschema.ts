@@ -1,4 +1,5 @@
 import z from "zod";
+import validate from "validator";
 
 
 export const registerSchema = z.object({
@@ -80,8 +81,55 @@ export const getTaskQuerySchema = z.object({
     .optional(),
 });
 
+export const updateMeSchema = z.object({
+  name: z
+    .string({ error: "Name must be text" })
+    .trim()
+    .min(1, "Name cannot be empty")
+    .max(40, "Name cannot exceed 40 characters")
+    .optional(),
+  phone: z
+    .string({ error: "Phone must be text" })
+    .trim()
+    .max(20, "Phone cannot exceed 20 characters")
+    .optional(),
+  bio: z
+    .string({ error: "Bio must be text" })
+    .trim()
+    .max(300, "Bio cannot exceed 300 characters")
+    .optional(),
+  avatarurl: z
+    .string({ error: "Avatar URL must be text" })
+    .trim()
+    .max(500, "Avatar URL cannot exceed 500 characters")
+    .optional(),
+});
+
+export const changepasswordSchema = z.object({
+    currentPassword: z
+     .string({error: "Password must be text"})
+     .min(8,"Password much be atleast 8 characters"),
+
+    newPassword: z
+     .string({error: "Password must be text"})
+     .min(8,"Password must be at least 8 characters")
+     .refine((val) => validate.isStrongPassword(val), "Weak password")
+
+})
+
+export const taskStatsSchema = z.object({
+  pending: z.number().int().nonnegative(),
+  completed: z.number().int().nonnegative(),
+  overdue: z.number().int().nonnegative(),
+  upcoming: z.number().int().nonnegative(),
+});
+
+export type ChangePasswordType = z.infer<typeof changepasswordSchema>
+
 export type CreateTaskType = z.infer<typeof createTaskSchema>;
 export type UpdateTaskType = z.infer<typeof updateTaskSchema>;
 export type GetTaskQueryType = z.infer<typeof getTaskQuerySchema>;
+export type UpdateMeType = z.infer<typeof updateMeSchema>;
+export type TaskStatsType = z.infer<typeof taskStatsSchema>;
 
 

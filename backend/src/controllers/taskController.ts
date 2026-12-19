@@ -1,6 +1,6 @@
 import { type NextFunction, type Request, type Response } from "express";
 import { ZodError } from "zod";
-import type { CreateTaskType, GetTaskQueryType, UpdateTaskType } from "../lib/zodschema.js";
+import type { CreateTaskType, GetTaskQueryType, TaskStatsType, UpdateTaskType } from "../lib/zodschema.js";
 import { createTaskSchema, getTaskQuerySchema, updateTaskSchema } from "../lib/zodschema.js";
 import { Task } from "../models/Task.js";
 import mongoose from "mongoose";
@@ -312,5 +312,34 @@ export async function getTask(req: Request, res: Response, next: NextFunction) {
       });
     }
     return next(error);
+  }
+}
+
+export async function getTaskStats(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const userId = req.user._id;
+    const now = new Date();
+
+    const [pending, completed, overdue, upcoming] = await Promise.all([
+      Task.countDocuments({ user: userId, completed: false }),
+      Task.countDocuments({ user: userId, completed: true }),
+      Task.countDocuments({ user: userId, completed: false, dueDate: { $lt: now } }),
+      Task.countDocuments({ user: userId, completed: false, dueDate: { $gte: now } }),
+    ]);
+
+    const stats: TaskStatsType = { pending, completed, overdue, upcoming };
+
+    return res.status(200).json({
+      stats,
+    });
+  } catch (err) {
+    return next(err);
   }
 }

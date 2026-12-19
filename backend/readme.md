@@ -7,3 +7,4 @@ npm install bcrypt @types/bcrypt
 npm install jsonwebtoken @types/jsonwebtoken
 npm install mongoose 
 npm install validator @types/validator
+npm install cookieparser 
