@@ -2,9 +2,7 @@ import { useState } from "react";
 import { ArrowRight, Check, Clock, Lock, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandLogo, BrandMark } from "../components/BrandMark";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/useAuth";
-import { useTheme } from "../context/useTheme";
 
 interface PreviewTask {
   id: string;
@@ -49,7 +47,6 @@ const INITIAL_PREVIEW_TASKS: PreviewTask[] = [
 
 export function LandingPage() {
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const isAuthenticated = Boolean(user);
   const [previewTasks, setPreviewTasks] = useState<PreviewTask[]>(INITIAL_PREVIEW_TASKS);
 
@@ -111,7 +108,6 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
             <Link
               to={isAuthenticated ? "/dashboard" : "/register"}
               className="btn-primary !h-10 !px-4 text-[14px]"
@@ -155,7 +151,7 @@ export function LandingPage() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-subtle pt-2">
                 <span>Separate user accounts</span>
                 <span aria-hidden="true">·</span>
-                <span>Day and night mode</span>
+                <span>Dark-first workspace</span>
                 <span aria-hidden="true">·</span>
                 <span>MongoDB &amp; cookie auth</span>
               </div>
@@ -369,11 +365,11 @@ export function LandingPage() {
                     <span>Profile &amp; preferences</span>
                   </div>
                   <h3 className="type-headline-sm text-ink">
-                    03. Personal profile and day/night themes
+                    03. Personal profile and password security
                   </h3>
                   <p className="text-[15px] leading-[1.6] text-ink-muted">
-                    Update your name, contact details, avatar, and bio, change your password
-                    with current-password verification, and switch between Day and Night mode.
+                    Update your name, contact details, avatar, and bio, and change your
+                    password anytime with current-password verification.
                   </p>
                 </div>
                 <p className="text-[13px] text-ink-subtle border-t border-outline pt-4">
@@ -502,9 +498,9 @@ export function LandingPage() {
             <Link to="/register" className="hover:text-ink">
               Register
             </Link>
-            <button type="button" onClick={toggleTheme} className="hover:text-ink cursor-pointer">
-              {theme === "light" ? "Switch to night" : "Switch to day"}
-            </button>
+            <Link to={isAuthenticated ? "/dashboard" : "/register"} className="hover:text-ink">
+              Workspace
+            </Link>
           </div>
         </div>
       </footer>

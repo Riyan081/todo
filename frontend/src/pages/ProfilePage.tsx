@@ -2,7 +2,6 @@ import { type FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, Lock, LogOut } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../components/BrandMark";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/useAuth";
 import { changePassword, getTaskStats } from "../services/api";
 import type { TaskStats } from "../types/todo";
@@ -124,7 +123,6 @@ export function ProfilePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <button
               type="button"
               onClick={handleLogout}

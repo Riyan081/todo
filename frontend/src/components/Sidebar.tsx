@@ -11,7 +11,6 @@ import { Link } from "react-router-dom";
 import type { TaskPriority, TaskStats, TaskStatusFilter, UserProfile } from "../types/todo";
 import { getUserInitials } from "../utils/date";
 import { BrandLogo } from "./BrandMark";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface SidebarProps {
   user: UserProfile;
@@ -160,18 +159,14 @@ export function Sidebar({
           </div>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle showLabel className="flex-1" />
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-[6px] border border-outline bg-surface-panel text-[13px] text-ink-muted hover:text-brand-text cursor-pointer surface-transition"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Logout
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full flex items-center justify-center gap-1.5 h-9 rounded-[6px] border border-outline bg-surface-panel text-[13px] text-ink-muted hover:text-brand-text cursor-pointer surface-transition"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Logout
+        </button>
       </div>
     </div>
   );

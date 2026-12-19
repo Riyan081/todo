@@ -4,8 +4,6 @@ export type TaskStatusFilter = "all" | "pending" | "completed" | "overdue" | "up
 
 export type SortOption = "dueDate" | "dueDate_desc" | "newest" | "oldest" | "priority";
 
-export type ThemeMode = "light" | "dark";
-
 export interface UserProfile {
   _id: string;
   name: string;

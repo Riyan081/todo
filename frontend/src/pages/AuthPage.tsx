@@ -2,7 +2,6 @@ import { type FormEvent, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../components/BrandMark";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/useAuth";
 
 interface AuthPageProps {
@@ -55,7 +54,6 @@ export function AuthPage({ mode }: AuthPageProps) {
           <BrandLogo />
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <Link to={isRegister ? "/login" : "/register"} className="btn-ghost text-[14px]">
               {isRegister ? "Sign in" : "Create account"}
             </Link>

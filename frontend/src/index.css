@@ -1,42 +1,11 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Kairo Design System Tokens (Mistral Design System)
+ * Kairo Design System Tokens (Mistral Dark Theme)
  * Strictly flat surfaces, 8px spacing grid, 4px/6px radii, ALTMistral + Inter typography.
- * Dual-theme support: Day & Night.
  */
 
 :root {
-  --color-background: #fbfbf8;
-  --color-surface: #fbfbf8;
-  --color-surface-container-low: #f4f4f5;
-  --color-surface-container: #f5f4ef;
-  --color-overlay: #07070b0d;
-  --color-outline: #e4e3de;
-
-  --color-on-surface: #18181b;
-  --color-on-background: #18181b;
-  --color-on-surface-variant: #27272a;
-  --color-on-surface-muted: #3f3f47;
-  --color-on-surface-subtle: #71717b;
-
-  --color-primary: #c4001d;
-  --color-primary-text: #c4001d;
-  --color-on-primary: #ffffff;
-  --color-inverse-surface: #09090b;
-  --color-on-inverse-surface: #ffffff;
-  --color-secondary: #fa500f;
-  --color-tertiary: #ff8204;
-
-  --font-display: "ALTMistral", "Inter", sans-serif;
-  --font-body: "Inter", sans-serif;
-
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  color-scheme: light;
-}
-
-.dark {
   --color-background: #09090b;
   --color-surface: #09090b;
   --color-surface-container-low: #111114;
@@ -58,6 +27,10 @@
   --color-secondary: #fa500f;
   --color-tertiary: #ff8204;
 
+  --font-display: "ALTMistral", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   color-scheme: dark;
 }
 
@@ -99,10 +72,6 @@
     background-color: var(--color-background);
     color: var(--color-on-surface);
     min-height: 100vh;
-    transition: background-color 0.2s var(--ease-standard), color 0.2s var(--ease-standard);
-  }
-
-  .dark body {
     letter-spacing: 0.005em;
   }
 
@@ -238,16 +207,11 @@
     transform 0.2s var(--ease-standard);
 }
 
-.dark input[type="date"]::-webkit-calendar-picker-indicator,
-.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  opacity: 0.7;
-}
-
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.65;
+  filter: invert(1);
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {
