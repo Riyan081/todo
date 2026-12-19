@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "A flat, editorial task planner built on the Mistral design system with day and night mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
