@@ -1,3 +1,11 @@
+export function formatHeaderDate() {
+  return new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 export function getUserInitials(name: string) {
   const parts = name.trim().split(/\s+/);
   if (parts.length === 0 || !parts[0]) return "U";
