@@ -71,5 +71,17 @@ export const updateTaskSchema = z.object({
 
 });
 
+export const getTaskQuerySchema = z.object({
+  status: z.enum(["pending", "completed", "overdue", "upcoming"]).optional(),
+  priority: z.enum(["low", "medium", "high"]).optional(),
+  search: z.string().trim().optional(),
+  sort: z
+    .enum(["dueDate", "dueDate_desc", "-dueDate", "newest", "oldest", "priority"])
+    .optional(),
+});
+
 export type CreateTaskType = z.infer<typeof createTaskSchema>;
 export type UpdateTaskType = z.infer<typeof updateTaskSchema>;
+export type GetTaskQueryType = z.infer<typeof getTaskQuerySchema>;
+
+
